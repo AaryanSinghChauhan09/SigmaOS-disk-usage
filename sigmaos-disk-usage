@@ -1,0 +1,130 @@
+#!/usr/bin/env bash
+# sigmaos-disk-usage — directory size scanner for SigmaOS.
+# baobab/GNOME-disks-style CLI: ranked sizes, human-readable, optional
+# bar chart and JSON. Read-only.
+#
+# Usage: sigmaos-disk-usage [PATH] [-d DEPTH] [-n TOP] [--bar] [--json]
+#   PATH    directory to scan (default: $HOME or /)
+#   -d N    max depth to descend (default: 1 for /, 2 otherwise)
+#   -n N    rows to show (default: 20)
+#   --bar   render a size bar column
+#   --json  machine-readable output
+# Exit code: 0 ok, 1 usage error, 2 path missing/unreadable.
+
+set -u
+
+PROG="sigmaos-disk-usage"
+TARGET=""
+DEPTH=""
+TOP=20
+BAR=0
+JSON=0
+
+usage() {
+    cat <<EOF
+Usage: $PROG [PATH] [OPTIONS]
+
+  PATH        Directory to scan (default: \$HOME, or / when run as root)
+  -d, --depth N   Max depth (default: 2)
+  -n, --top N     Rows shown (default: 20)
+  --bar           Show a proportional bar per row
+  --json          JSON output
+  -h, --help      Show this help
+EOF
+}
+
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        -d|--depth) DEPTH="${2:-}"; shift 2 ;;
+        -n|--top)   TOP="${2:-}"; shift 2 ;;
+        --bar)      BAR=1; shift ;;
+        --json)     JSON=1; shift ;;
+        -h|--help)  usage; exit 0 ;;
+        -*) echo "$PROG: unknown option: $1" >&2; usage >&2; exit 1 ;;
+        *)  [[ -z "$TARGET" ]] && TARGET="$1" || { echo "$PROG: unexpected arg: $1" >&2; exit 1; }
+            shift ;;
+    esac
+done
+
+[[ -z "$TARGET" ]] && TARGET="${HOME:-/}"
+[[ -z "$DEPTH" ]] && { [[ "$TARGET" == / ]] && DEPTH=1 || DEPTH=2; }
+[[ "$TOP" =~ ^[0-9]+$ ]] || TOP=20
+[[ "$DEPTH" =~ ^[0-9]+$ ]] || DEPTH=2
+[[ -d "$TARGET" && -r "$TARGET" ]] || { echo "$PROG: cannot read '$TARGET'" >&2; exit 2; }
+
+# du is the engine; -x stays on one filesystem, apparent-size off for truth.
+scan() {
+    du -x --max-depth="$DEPTH" -B1 "$TARGET" 2>/dev/null | sort -rn
+}
+
+human() { # bytes -> human
+    awk -v b="$1" 'BEGIN{
+        split("B KiB MiB GiB TiB", u, " ")
+        i=1
+        while (b >= 1024 && i < 5) { b /= 1024; i++ }
+        if (i==1) printf "%d %s", b, u[i]
+        else printf "%.1f %s", b, u[i]
+    }'
+}
+
+ROWS_FILE="$(mktemp)"; TOTAL_FILE="$(mktemp)"
+trap 'rm -f "$ROWS_FILE" "$TOTAL_FILE"' EXIT
+
+# Total = first-level size of TARGET itself.
+du -x -s -B1 "$TARGET" 2>/dev/null | awk '{print $1}' > "$TOTAL_FILE"
+TOTAL=$(cat "$TOTAL_FILE")
+
+scan > "$ROWS_FILE"
+# Drop the "total" line du prints for TARGET itself at depth 0? -d N prints
+# every dir incl. TARGET; keep all, mark root row.
+
+max_size() { awk '{print $1}' "$ROWS_FILE" | sort -rn | head -1; }
+MAX=$(max_size)
+
+if [[ $JSON -eq 1 ]]; then
+    echo "{"
+    echo "  \"path\": \"$TARGET\","
+    echo "  \"depth\": $DEPTH,"
+    printf '  "total_bytes": %s,\n' "${TOTAL:-0}"
+    echo -n '  "entries": ['
+    first=1
+    head -n "$TOP" "$ROWS_FILE" | while read -r size path; do
+        [[ -z "$size" ]] && continue
+        [[ $first -eq 0 ]] && printf ','
+        first=0
+        printf '\n    {"path": "%s", "bytes": %s, "human": "%s"}' \
+            "$(printf '%s' "$path" | sed 's/\\/\\\\/g; s/"/\\"/g')" "$size" "$(human "$size")"
+    done
+    echo -e "\n  ]"
+    echo "}"
+    exit 0
+fi
+
+C_BOLD=$'\e[1m'; C_DIM=$'\e[2m'; C_GREEN=$'\e[32m'; C_RESET=$'\e[0m'
+[[ ! -t 1 ]] && { C_BOLD=; C_DIM=; C_GREEN=; C_RESET=; }
+
+printf '%s%s%s %s — total %s\n' "$C_BOLD" "$TARGET" "$C_RESET" "$C_DIM" "$(human "${TOTAL:-0}")"
+printf '%-10s %-6s %s\n' "SIZE" "PCT" "PATH"
+
+bar() { # $1=pct(0-100) -> bar
+    local p="${1%.*}" i
+    (( p < 0 )) && p=0; (( p > 100 )) && p=100
+    local f=$(( p * 20 / 100 ))
+    printf '%s%s%s' "$C_GREEN" "$(printf '█%.0s' $(seq 1 $f 2>/dev/null))" \
+        "$C_DIM$(printf '░%.0s' $(seq $((f+1)) 20 2>/dev/null))$C_RESET"
+}
+
+count=0
+while read -r size path; do
+    [[ -z "$size" ]] && continue
+    count=$((count+1)); (( count > TOP )) && break
+    local_pct=$(awk -v s="$size" -v t="${TOTAL:-1}" 'BEGIN{printf "%.1f", (t>0)? s*100/t : 0}')
+    rel=$(awk -v s="$size" -v m="${MAX:-1}" 'BEGIN{printf "%.1f", (m>0)? s*100/m : 0}')
+    if [[ $BAR -eq 1 ]]; then
+        printf '%-10s %-6s %s %-42s %s\n' \
+            "$(human "$size")" "${local_pct}%" "$(bar "$rel")" "$path" ""
+    else
+        printf '%-10s %-6s %s\n' "$(human "$size")" "${local_pct}%" "$path"
+    fi
+done < "$ROWS_FILE"
+exit 0

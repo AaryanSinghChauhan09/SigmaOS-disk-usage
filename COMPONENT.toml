@@ -1,0 +1,26 @@
+# ---
+# schema: .sigmaos-component JSON schema
+# ---
+
+[component]
+name = "sigmaos-disk-usage"
+kind = "system_tool"
+version = "0.1.0"
+format = "bash"
+id = "sigmaos-disk-usage"
+license = "GPL-3.0-or-later"
+description = "Directory size scanner — ranked du output, human sizes, bars, JSON (baobab/GNOME-disks-style, read-only)."
+
+[component.metadata]
+category = "sigmaos"
+branch = "main"
+docs = "github-wiki"
+
+[contract]
+provides = ["disk_usage_analysis"]
+depends_on = []
+
+[maturity]
+status = "Stable"
+test_evidence = "bash -n clean; table/bar/JSON verified on real filesystem; bad-path exit 2"
+next_milestone = ""
