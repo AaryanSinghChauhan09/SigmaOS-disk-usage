@@ -11,8 +11,8 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 - **Implementation:** Shell tool(s): sigmaos-disk-usage
 - **Language:** shell · **Maturity:** Stable
 - **Tests:** no `tests/` dir · **CI workflows:** 1
-- **Last commit:** docs: add AI-AGENT-STATUS.md (generated component status + agent rules) (8 hours ago)
-- **Working tree:** clean
+- **Last commit:** docs: add AI-AGENT-STATUS.md (generated component status + agent rules) (8 minutes ago)
+- **Working tree:** 1 uncommitted change(s)
 
 ## Connection status
 
