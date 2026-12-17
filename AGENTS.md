@@ -22,3 +22,7 @@ bash -n sigmaos-disk-usage
 - No hardcoded secrets — env vars or secret manager only.
 - Fail-fast errors; secure defaults.
 - Component manifest: `COMPONENT.toml`. Interconnect: `tools-sigmaos.sh`.
+
+## Repository Skill
+
+- Read `.agents/skills/sigmaos-disk-usage-maintenance/SKILL.md` before changing code, tests, manifests, or documentation.
