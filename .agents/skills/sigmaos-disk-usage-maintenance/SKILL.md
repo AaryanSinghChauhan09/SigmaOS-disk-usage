@@ -1,6 +1,6 @@
 ---
 name: sigmaos-disk-usage-maintenance
-description: Maintain SigmaOS-disk-usage (sigmaos): Directory size scanner — ranked du output, human sizes, bars, JSON (baobab/GNOME-disks-style, read-only).
+description: "Maintain SigmaOS-disk-usage (sigmaos): Directory size scanner — ranked du output, human sizes, bars, JSON (baobab/GNOME-disks-style, read-only)."
 ---
 
 # SigmaOS-disk-usage Maintenance & Parity Skill
