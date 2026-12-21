@@ -3,7 +3,7 @@ name = "sigmaos-disk-usage"
 version = "0.1.0"
 edition = "2021"
 license = "GPL-3.0-or-later"
-description = "Directory size scanner â ranked du output, human sizes, bars, JSON (baobab/GNOME-disks-style, read-only)."
+description = "Directory size scanner — ranked du output, human sizes, bars, JSON (baobab/GNOME-disks-style, read-only)."
 [[bin]]
 name = "sigmaos-disk-usage"
 path = "src/main.rs"
