@@ -20,7 +20,7 @@ Use this skill whenever modifying `SigmaOS-disk-usage` code, tests, manifests, o
 | **Language** | rust |
 | **License** | GPL-3.0-or-later |
 | **Tier** | Tier 2 |
-| **Provides** | "sigmadiskusage" |
+| **Provides** | "disk_usage_analysis" |
 | **Depends on** | None declared |
 
 ## 2. Current Status
