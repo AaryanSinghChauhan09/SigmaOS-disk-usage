@@ -1,6 +1,6 @@
 ---
 name: sigmaos-debian-mint-parity
-description: Debian trixie and Linux Mint parity rules for SigmaOS-disk-usage (sigmaos, Rust).
+description: Debian trixie and Linux Mint parity rules for SigmaOS-disk-usage (sigmaos, Shell).
 ---
 
 # SigmaOS-disk-usage — Debian & Linux Mint Parity Skill
