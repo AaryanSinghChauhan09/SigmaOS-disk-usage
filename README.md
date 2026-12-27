@@ -2,8 +2,8 @@
 
 - **Description:** Directory size scanner — ranked du output, human sizes, bars, JSON (baobab/GNOME-disks-style, read-only).
 - **Kind:** system_tool
-- **Language:** Rust · **Maturity:** Stable
-- **Implementation:** Rust crate — 1 source file(s), ~50 non-empty LOC + shell tool(s): `sigmaos-disk-usage`
+- **Language:** shell · **Maturity:** Stable
+- **Implementation:** shell tool(s): `sigmaos-disk-usage`
 - **Tests:** `tests/` present
 - **Provides:** `disk_usage_analysis`
 
@@ -27,10 +27,6 @@ bash -n clean; table/bar/JSON verified on real filesystem; bad-path exit 2
 ## Quick start
 
 ```sh
-(no build recipe — see AGENTS.md)
-```
-
-```sh
 ./sigmaos-disk-usage --help
 ```
 
@@ -42,7 +38,8 @@ bash -n clean; table/bar/JSON verified on real filesystem; bad-path exit 2
 ## Build & Test
 
 ```sh
-(no build recipe — see AGENTS.md)
+bash -n sigmaos-disk-usage
+./sigmaos-disk-usage
 ```
 
 ## Agent notes
