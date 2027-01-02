@@ -1,0 +1,1 @@
+**SigmaOS-disk-usage** · [Repository](https://github.com/AaryanSinghChauhan09/SigmaOS-disk-usage) · [Issues](https://github.com/AaryanSinghChauhan09/SigmaOS-disk-usage/issues) · [SigmaOS Wiki](https://github.com/AaryanSinghChauhan09/SigmaOS/wiki)
