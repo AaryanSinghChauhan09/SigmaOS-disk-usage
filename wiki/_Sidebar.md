@@ -1,6 +1,7 @@
 ## SigmaOS-disk-usage
 
 - [Home](Home.md)
+- [Development-Plan](Development-Plan.md) — SigmaOS-disk-usage — Development Plan
 - [disk-usage_Wiki](disk-usage_Wiki.md) — SigmaOS-disk-usage Component Wiki
 
 ## Fleet
